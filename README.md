@@ -1,210 +1,129 @@
-# PM4Py Process Mining — Pizzeria Mamma Mia Event Log
+# 🍕 PM4Py Process Mining — Pizzeria Mamma Mia Event Log
 
-This project explores and analyzes **process mining** using the **PM4Py** library on an event log representing the takeaway pizza ordering process at Pizzeria Mamma Mia. The analysis is conducted in a Jupyter Notebook and covers event log characteristics, process flow discovery, trace variant analysis, ordering-channel comparisons, and process model evaluation.
+This project analyzes a takeaway pizza ordering process using **PM4Py** on `Pizzeria_cut.csv`.  
+The main notebook (`notebook.ipynb`) covers event-log profiling, process discovery, variant analysis, channel comparison, performance bottlenecks, and conformance checking.
 
-## Project Overview
+## ✨ At a Glance
 
-The main objective is to understand how the pizza ordering process operates based on event log data, identify process variations and repeated activities (*rework*), and highlight potential process bottlenecks.
+| Metric | Value |
+|---|---:|
+| Cases | 851 |
+| Events | 6,541 |
+| Unique activities | 9 |
+| Trace variants | 3 |
+| Min case duration | 2 minutes |
+| Max case duration | 101 minutes |
 
-The notebook is organized around five main areas:
-1. Event log description and basic statistics.
-2. Process map covering 100% of activities and 100% of paths using Case Frequency.
-3. Trace variant identification and analysis.
-4. Comparison of phone orders and in-store counter orders.
-5. Demonstration of advanced process mining capabilities in PM4Py.
+## 📊 Notebook-Generated Visualizations
 
-## Dataset
+Below are the actual visual outputs extracted from `notebook.ipynb`.
 
-The dataset used in this project is `Pizzeria_cut.csv`, an event log of the pizza ordering process. The notebook expects the dataset to be available in the working directory under this exact filename:
+### Q2 — DFG (100% Activities, 100% Paths, Case Frequency)
+
+![Q2 DFG Case Frequency](assets/images/07_f5541f73_1.png)
+
+### Q3 — Variant Comparison Chart
+
+![Q3 Variant Comparison](assets/images/10_bad9e302_1.png)
+
+### Q4 — Channel Comparison (`Order by phone` vs `Order at the counter (shop)`)
+
+**Phone-order process model (DFG):**
+
+![Q4 Phone DFG](assets/images/13_db34d79d_1.png)
+
+**Counter-order process model (DFG):**
+
+![Q4 Counter DFG](assets/images/13_db34d79d_2.png)
+
+**Case duration distribution:**
+
+![Q4 Duration Distribution](assets/images/13_db34d79d_3.png)
+
+### Q5 — Advanced PM4Py Models and Performance Views
+
+**Performance DFG (mean transition time):**
+
+![Q5 Performance DFG](assets/images/16_5bf65803_1.png)
+
+**Petri Net (Inductive Miner):**
+
+![Q5 Petri Net](assets/images/16_5bf65803_2.png)
+
+**BPMN (Inductive Miner):**
+
+![Q5 BPMN](assets/images/16_5bf65803_3.png)
+
+### Variant complexity overview
+
+| Variant | Cases | Share | Events/Case | Avg Duration |
+|---|---:|---:|---:|---:|
+| Variant 1 — Phone (normal) | 378 | 44.42% | 8 | 41.70 min |
+| Variant 2 — Counter | 281 | 33.02% | 5 | 13.08 min |
+| Variant 3 — Phone + rework | 192 | 22.56% | 11 | 65.14 min |
+
+## 🔍 Key Findings
+
+- **Longest path:** Variant 3 is the slowest flow due to repeated cooking steps (*rework*).
+- **Main bottleneck:** `Pizza arrives at customer -> Payment customer` averages ~20.11 minutes.
+- **Most frequent channel:** Phone orders dominate (66.98%) and drive most process variability.
+- **Consistent channel:** Counter orders are simpler (single variant, no rework).
+
+## 🧱 Dataset
+
+Expected input file:
 
 ```text
 Pizzeria_cut.csv
 ```
 
-The event log uses the following columns:
+Used columns:
 
 | Column | Description |
 |---|---|
-| `Case ID` | Unique identifier for each order/case |
-| `Activity` | Activity performed during the process |
-| `Complete Timestamp` | Timestamp indicating when an activity was completed |
-| `Variant` | Process variant label |
-| `Variant index` | Process variant index |
-| `Automation` | Automation attribute associated with an event |
+| `Case ID` | Unique order identifier |
+| `Activity` | Process activity name |
+| `Complete Timestamp` | Event completion time |
+| `Variant` | Variant label |
+| `Variant index` | Variant numeric index |
+| `Automation` | Event automation attribute |
 
-The event log is formatted with `pm4py.format_dataframe()` using:
-- Case ID: `Case ID`
-- Activity: `Activity`
-- Timestamp: `Complete Timestamp`
+## 🛠️ Methods Used in Notebook
 
-## Event Log Summary
+1. Event-log exploration and statistics.
+2. DFG discovery with **Case Frequency** and 100% activity/path coverage.
+3. Variant and rework analysis.
+4. Comparison of `Order by phone` vs `Order at the counter (shop)`.
+5. Performance DFG, Petri Net, BPMN, and conformance metrics (fitness, precision, generalization, simplicity).
 
-According to the analysis in the notebook:
+## 🚀 Run Locally
 
-| Metric | Result |
-|---|---:|
-| Number of cases | 851 |
-| Number of unique activities | 9 |
-| Number of events | 6,541 |
-| Number of trace variants | 3 |
-| Earliest event timestamp | 2018-01-11 12:31:13 |
-| Latest event timestamp | 2018-10-18 22:26:07 |
-| Minimum case duration | 2 minutes |
-| Maximum case duration | 101 minutes |
+```bash
+git clone https://github.com/kavinhibrizy/pm4py-pizza-store.git
+cd pm4py-pizza-store
+pip install pm4py pandas matplotlib notebook
+jupyter notebook notebook.ipynb
+```
 
-The nine activities identified are:
-- `Order by phone`
-- `Order at the counter (shop)`
-- `Start preparing pizza`
-- `Start baking pizza`
-- `Baking pizza ready`
-- `Plan route`
-- `Departure pizza`
-- `Pizza arrives at customer`
-- `Payment customer`
+> Ensure Graphviz is installed and `dot` is available in your system `PATH`.
 
-Four activities occur in every case: `Start preparing pizza`, `Start baking pizza`, `Baking pizza ready`, and `Payment customer`. All cases also end with the `Payment customer` activity.
+## 📁 Repository Structure
 
-## Trace Variant Analysis
+| File | Description |
+|---|---|
+| `notebook.ipynb` | Main analysis notebook |
+| `Pizzeria_cut.csv` | Event log dataset |
+| `README.md` | Project documentation |
 
-The event log contains three trace variants:
+## ✅ Conformance Quality Snapshot
 
-| Variant | Number of cases | Percentage | Events per case | Average duration |
-|---|---:|---:|---:|---:|
-| Variant 1 — Phone order without rework | 378 | 44.42% | 8 | 41.70 minutes |
-| Variant 2 — In-store counter order | 281 | 33.02% | 5 | 13.08 minutes |
-| Variant 3 — Phone order with rework | 192 | 22.56% | 11 | 65.14 minutes |
-
-**Key finding:** Variant 3 has the longest average case duration. This variant includes repeated sequences of `Start preparing pizza` → `Start baking pizza` → `Baking pizza ready` before the delivery process continues.
-
-## Ordering Channel Comparison
-
-The notebook separates the event log based on the initial activity (`Order by phone` and `Order at the counter (shop)`) and compares process statistics, variants, rework, case duration, and transition times.
-
-| Metric | Order by phone | Order at the counter (shop) |
-|---|---:|---:|
-| Number of cases | 570 (66.98%) | 281 (33.02%) |
-| Number of variants | 2 | 1 |
-| Number of unique activities | 8 | 5 |
-| Number of events | 5,136 | 1,405 |
-| Cases with rework | 192 | 0 |
-| Average case duration | 49.59 minutes | 13.08 minutes |
-
-Key observations:
-- Phone orders account for more cases and have a more complex process flow because they include route planning and delivery activities.
-- In-store counter orders follow a single, consistent process variant and show no rework.
-- In the phone-order process, the average time between `Pizza arrives at customer` and `Payment customer` is approximately 20.11 minutes. The notebook identifies this as the longest transition time in the delivery process.
-- Rework occurs in 192 phone-order cases, representing 33.68% of all cases in that channel.
-
-## Methods and Analysis
-
-The notebook uses the following PM4Py features and analytical methods.
-
-### 1. Event Log Exploration
-- Load the dataset using Pandas.
-- Format the event data into the PM4Py event log structure.
-- Calculate the number of cases, activities, events, and trace variants.
-- Examine timestamp ranges, case durations, and missing values.
-
-### 2. Directly-Follows Graph (DFG)
-- Discover a DFG using **Case Frequency**, which counts the number of unique cases passing through an activity or transition.
-- Compare Case Frequency with Event Frequency.
-- Apply filters covering 100% of activities and 100% of paths.
-- Identify start and end activities.
-
-### 3. Variant and Rework Analysis
-- Identify trace variants using `pm4py.get_variants_as_tuples()`.
-- Compare the number of cases, events per case, and duration across variants.
-- Identify repeated activities using `pm4py.get_rework_cases_per_activity()`.
-
-### 4. Process Comparison and Performance Analysis
-- Split the event log into sublogs based on the initial activity.
-- Compare duration statistics and process complexity across the two ordering channels.
-- Use `pm4py.discover_performance_dfg()` to analyze transition times and potential bottlenecks.
-- Visualize case duration distributions.
-
-### 5. Process Discovery and Conformance Checking
-The notebook also demonstrates:
-- Performance DFG.
-- Petri Net discovery using the Inductive Miner.
-- BPMN model discovery using the Inductive Miner.
-- Token-Based Replay for conformance evaluation.
-- Fitness, precision, generalization, and simplicity metrics.
-- Case arrival rate analysis and the `Automation` attribute.
-
-The notebook reports the following Petri Net evaluation results:
-
-| Quality dimension | Value |
+| Metric | Value |
 |---|---:|
 | Fitness (`log_fitness`) | 1.0000 |
 | Precision (TBR) | 0.8401 |
 | Generalization (TBR) | 0.9573 |
 | Simplicity | 0.8571 |
 
-## Technologies and Libraries
-
-- Python
-- Jupyter Notebook
-- PM4Py
-- Pandas
-- Matplotlib
-- Graphviz
-
-## How to Run
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/kavinhibrizy/pm4py-pizza-store.git
-cd pm4py-pizza-store
-```
-
-### 2. Set up the environment
-
-Make sure Python and Jupyter Notebook are installed. Install the required Python libraries:
-
-```bash
-pip install pm4py pandas matplotlib notebook
-```
-
-Graphviz is also required to render DFG, Petri Net, and BPMN visualizations. Install Graphviz for your operating system and make sure its `dot` executable is available through your system `PATH`.
-
-### 3. Add the dataset
-
-Place `Pizzeria_cut.csv` in the same directory as the notebook. The filename must match the name used in the notebook's data-loading cell.
-
-Recommended directory structure:
-
-```text
-pm4py-pizza-store/
-├── notebook.ipynb
-├── Pizzeria_cut.csv
-└── README.md
-```
-
-### 4. Run the notebook
-
-```bash
-jupyter notebook notebook.ipynb
-```
-
-Run the cells sequentially, starting from the beginning, to generate all variables, tables, and visualizations.
-
-## Repository Structure
-
-| File | Description |
-|---|---|
-| `notebook.ipynb` | Main notebook for process mining exploration and analysis |
-| `Pizzeria_cut.csv` | Event log dataset used in the notebook |
-| `README.md` | Project documentation |
-
-## Notes
-
-- The notebook loads the dataset using the filename `Pizzeria_cut.csv`. If the file in the repository has a different name or capitalization, update the filename or path in the data-loading cell.
-- The results and figures reported in this README follow the outputs documented in the notebook.
-- The `Automation` column is analyzed as an event attribute. The notebook notes that a specific resource column (`org:resource`) is not available in the dataset; therefore, resource-based social network analysis is not performed.
-
 ---
 
-**Project:** PM4Py Process Mining — Pizzeria Mamma Mia  
-**Repository:** [pm4py-pizza-store](https://github.com/kavinhibrizy/pm4py-pizza-store)
+**Repository:** [kavinhibrizy/pm4py-pizza-store](https://github.com/kavinhibrizy/pm4py-pizza-store)
